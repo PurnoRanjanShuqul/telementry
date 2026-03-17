@@ -1,12 +1,1221 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>IoT Dashboard Learning Tracker</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IoT Dashboard Learning Tracker | ESP32 Roadmap</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            200: '#e2e8f0',
+                            300: '#cbd5e1',
+                            400: '#94a3b8',
+                            500: '#64748b',
+                            600: '#475569',
+                            700: '#334155',
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#020617'
+                        },
+                        accent: {
+                            primary: '#6366f1',
+                            secondary: '#8b5cf6',
+                            success: '#10b981',
+                            warning: '#f59e0b',
+                            danger: '#ef4444',
+                            info: '#3b82f6'
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.3s ease-out',
+                        'slide-down': 'slideDown 0.3s ease-out',
+                        'slide-up': 'slideUp 0.3s ease-out',
+                        'scale-in': 'scaleIn 0.2s ease-out',
+                        'pulse-glow': 'pulseGlow 2s infinite',
+                        'progress': 'progress 1s ease-out'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' }
+                        },
+                        slideDown: {
+                            '0%': { opacity: '0', transform: 'translateY(-10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        scaleIn: {
+                            '0%': { opacity: '0', transform: 'scale(0.95)' },
+                            '100%': { opacity: '1', transform: 'scale(1)' }
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { boxShadow: '0 0 5px rgba(99, 102, 241, 0.5)' },
+                            '50%': { boxShadow: '0 0 20px rgba(99, 102, 241, 0.8)' }
+                        },
+                        progress: {
+                            '0%': { width: '0%' },
+                            '100%': { width: 'var(--progress-width)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+
+        /* Custom Checkbox */
+        .custom-checkbox {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #475569;
+            border-radius: 6px;
+            background: transparent;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+        .custom-checkbox:checked {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-color: #6366f1;
+        }
+        .custom-checkbox:checked::after {
+            content: '✓';
+            position: absolute;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        .custom-checkbox:hover {
+            border-color: #6366f1;
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.3);
+        }
+
+        /* Accordion Animation */
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out, opacity 0.3s ease;
+            opacity: 0;
+        }
+        .accordion-content.open {
+            max-height: 5000px;
+            opacity: 1;
+        }
+
+        /* Progress Bar Animation */
+        .progress-bar-animated {
+            transition: width 0.5s ease-out;
+        }
+
+        /* Glassmorphism Effect */
+        .glass {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        /* Gradient Text */
+        .gradient-text {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Card Hover Effect */
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Sidebar Link Active */
+        .sidebar-link.active {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.2));
+            border-left: 3px solid #6366f1;
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: relative;
+        }
+        .tooltip::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 6px 12px;
+            background: #1e293b;
+            color: #f1f5f9;
+            font-size: 12px;
+            border-radius: 6px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+            z-index: 100;
+        }
+        .tooltip:hover::after {
+            opacity: 1;
+            visibility: visible;
+            bottom: calc(100% + 8px);
+        }
+
+        /* Mobile Menu Animation */
+        .mobile-menu {
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+        .mobile-menu.open {
+            transform: translateX(0);
+        }
+
+        /* Confetti Animation for Completion */
+        @keyframes confetti {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-500px) rotate(720deg); opacity: 0; }
+        }
+        .confetti {
+            animation: confetti 3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-dark-950 text-dark-100 min-h-screen">
+    <div id="app" class="flex min-h-screen">
+        
+        <!-- Mobile Overlay -->
+        <div id="mobileOverlay" class="fixed inset-0 bg-black/60 z-40 hidden lg:hidden" onclick="toggleMobileMenu()"></div>
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="mobile-menu fixed lg:relative z-50 w-80 h-screen bg-dark-900 border-r border-dark-700 flex flex-col lg:transform-none">
+            
+            <!-- Sidebar Header -->
+            <div class="p-6 border-b border-dark-700">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-accent-primary to-accent-secondary flex items-center justify-center">
+                        <i class="fas fa-microchip text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg gradient-text">IoT Learning</h1>
+                        <p class="text-dark-400 text-sm">ESP32 Roadmap</p>
+                    </div>
+                </div>
+                
+                <!-- Global Progress -->
+                <div class="mt-6">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm text-dark-400">Overall Progress</span>
+                        <span id="globalProgressText" class="text-sm font-bold text-accent-success">0%</span>
+                    </div>
+                    <div class="h-3 bg-dark-800 rounded-full overflow-hidden">
+                        <div id="globalProgressBar" class="h-full bg-gradient-to-r from-accent-primary via-accent-secondary to-accent-success rounded-full progress-bar-animated" style="width: 0%"></div>
+                    </div>
+                    <p id="progressDetails" class="text-xs text-dark-500 mt-2">0 of 0 completed</p>
+                </div>
+            </div>
+
+            <!-- Search Box -->
+            <div class="p-4 border-b border-dark-700">
+                <div class="relative">
+                    <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-dark-500"></i>
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        placeholder="Search topics..." 
+                        class="w-full pl-10 pr-4 py-3 bg-dark-800 border border-dark-700 rounded-xl text-sm focus:outline-none focus:border-accent-primary focus:ring-1 focus:ring-accent-primary transition-all"
+                        oninput="handleSearch(this.value)"
+                    >
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav id="sidebarNav" class="flex-1 overflow-y-auto p-4 space-y-2">
+                <!-- Dynamic content will be inserted here -->
+            </nav>
+
+            <!-- Action Buttons -->
+            <div class="p-4 border-t border-dark-700 space-y-3">
+                <button 
+                    onclick="markAllComplete()" 
+                    class="w-full py-3 px-4 bg-gradient-to-r from-accent-success to-emerald-600 hover:from-emerald-600 hover:to-accent-success text-white font-semibold rounded-xl transition-all duration-300 flex items-center justify-center gap-2 card-hover"
+                >
+                    <i class="fas fa-check-double"></i>
+                    Mark All Complete
+                </button>
+                <button 
+                    onclick="resetProgress()" 
+                    class="w-full py-3 px-4 bg-dark-800 hover:bg-dark-700 border border-dark-600 text-dark-200 font-semibold rounded-xl transition-all duration-300 flex items-center justify-center gap-2"
+                >
+                    <i class="fas fa-redo"></i>
+                    Reset Progress
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col min-w-0">
+            
+            <!-- Top Header -->
+            <header class="sticky top-0 z-30 glass border-b border-dark-700 px-4 lg:px-8 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <!-- Mobile Menu Button -->
+                        <button 
+                            onclick="toggleMobileMenu()" 
+                            class="lg:hidden w-10 h-10 rounded-xl bg-dark-800 border border-dark-700 flex items-center justify-center hover:bg-dark-700 transition-colors"
+                        >
+                            <i class="fas fa-bars"></i>
+                        </button>
+                        
+                        <div>
+                            <h2 class="text-xl lg:text-2xl font-bold">IoT Dashboard Learning Tracker</h2>
+                            <p class="text-dark-400 text-sm mt-1">Master ESP32 & Telemetry System Development</p>
+                        </div>
+                    </div>
+
+                    <!-- Stats Badges -->
+                    <div class="hidden md:flex items-center gap-3">
+                        <div class="px-4 py-2 bg-dark-800 rounded-xl border border-dark-700">
+                            <span class="text-dark-400 text-sm">Categories:</span>
+                            <span id="categoryCount" class="ml-2 font-bold text-accent-info">14</span>
+                        </div>
+                        <div class="px-4 py-2 bg-dark-800 rounded-xl border border-dark-700">
+                            <span class="text-dark-400 text-sm">Topics:</span>
+                            <span id="topicCount" class="ml-2 font-bold text-accent-warning">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Stats Cards -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
+                    <div class="bg-dark-800/50 rounded-xl p-4 border border-dark-700">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-accent-primary/20 flex items-center justify-center">
+                                <i class="fas fa-list-check text-accent-primary"></i>
+                            </div>
+                            <div>
+                                <p class="text-dark-400 text-xs">Total Items</p>
+                                <p id="totalItems" class="font-bold text-lg">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-dark-800/50 rounded-xl p-4 border border-dark-700">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-accent-success/20 flex items-center justify-center">
+                                <i class="fas fa-check text-accent-success"></i>
+                            </div>
+                            <div>
+                                <p class="text-dark-400 text-xs">Completed</p>
+                                <p id="completedItems" class="font-bold text-lg text-accent-success">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-dark-800/50 rounded-xl p-4 border border-dark-700">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-accent-warning/20 flex items-center justify-center">
+                                <i class="fas fa-clock text-accent-warning"></i>
+                            </div>
+                            <div>
+                                <p class="text-dark-400 text-xs">In Progress</p>
+                                <p id="inProgressItems" class="font-bold text-lg text-accent-warning">0</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-dark-800/50 rounded-xl p-4 border border-dark-700">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-accent-info/20 flex items-center justify-center">
+                                <i class="fas fa-percentage text-accent-info"></i>
+                            </div>
+                            <div>
+                                <p class="text-dark-400 text-xs">Progress</p>
+                                <p id="progressPercent" class="font-bold text-lg text-accent-info">0%</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div id="contentArea" class="flex-1 overflow-y-auto p-4 lg:p-8">
+                <!-- Dynamic content will be inserted here -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2"></div>
+
+    <script>
+        // ============================================
+        // COMPLETE ROADMAP DATA STRUCTURE
+        // ============================================
+        const roadmapData = [
+            {
+                id: 'core-web-fundamentals',
+                title: 'Core Internet & Web Fundamentals',
+                icon: 'fa-globe',
+                color: 'from-blue-500 to-cyan-500',
+                topics: [
+                    {
+                        id: 'web-basics',
+                        title: 'Web Architecture Basics',
+                        subtopics: [
+                            { id: 'client-server', title: 'Client vs Server architecture' },
+                            { id: 'http-https', title: 'HTTP vs HTTPS' },
+                            { id: 'request-response', title: 'Request/Response lifecycle' },
+                            { id: 'rest-api', title: 'REST API concept' },
+                            { id: 'json-deep', title: 'JSON (deep understanding)' },
+                            { id: 'cors', title: 'CORS' },
+                            { id: 'status-codes', title: 'Status codes' },
+                            { id: 'dns-basics', title: 'DNS basics' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'frontend-ui',
+                title: 'Frontend (UI Development)',
+                icon: 'fa-palette',
+                color: 'from-purple-500 to-pink-500',
+                topics: [
+                    {
+                        id: 'frontend-basics',
+                        title: 'Basics',
+                        subtopics: [
+                            { id: 'html-structure', title: 'HTML structure' },
+                            { id: 'semantic-html', title: 'Semantic HTML' },
+                            { id: 'css-fundamentals', title: 'CSS fundamentals' },
+                            { id: 'flexbox', title: 'Flexbox' },
+                            { id: 'grid', title: 'Grid' },
+                            { id: 'responsive-design', title: 'Responsive design' }
+                        ]
+                    },
+                    {
+                        id: 'javascript-core',
+                        title: 'JavaScript Core',
+                        subtopics: [
+                            { id: 'variables-functions', title: 'Variables, functions' },
+                            { id: 'arrays-objects', title: 'Arrays, Objects (deep)' },
+                            { id: 'dom-manipulation', title: 'DOM manipulation' },
+                            { id: 'event-handling', title: 'Event handling' }
+                        ]
+                    },
+                    {
+                        id: 'advanced-javascript',
+                        title: 'Advanced JavaScript',
+                        subtopics: [
+                            { id: 'es6-plus', title: 'ES6+ (arrow, destructuring, modules)' },
+                            { id: 'async-await', title: 'Async/await' },
+                            { id: 'promises', title: 'Promises' },
+                            { id: 'fetch-api', title: 'Fetch API' },
+                            { id: 'error-handling', title: 'Error handling' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'frontend-advanced',
+                title: 'Frontend Advanced (Dashboard UI)',
+                icon: 'fa-chart-line',
+                color: 'from-indigo-500 to-purple-500',
+                topics: [
+                    {
+                        id: 'component-design',
+                        title: 'UI Architecture',
+                        subtopics: [
+                            { id: 'component-based', title: 'Component-based design' },
+                            { id: 'state-management', title: 'State management (basic)' }
+                        ]
+                    },
+                    {
+                        id: 'chart-libraries',
+                        title: 'Chart Libraries',
+                        subtopics: [
+                            { id: 'chartjs', title: 'Chart.js' },
+                            { id: 'recharts', title: 'Recharts' }
+                        ]
+                    },
+                    {
+                        id: 'data-visualization',
+                        title: 'Data Visualization',
+                        subtopics: [
+                            { id: 'line-chart', title: 'Line chart' },
+                            { id: 'bar-chart', title: 'Bar chart' },
+                            { id: 'pie-chart', title: 'Pie chart' },
+                            { id: 'realtime-graphs', title: 'Real-time graph updates' }
+                        ]
+                    },
+                    {
+                        id: 'ui-components',
+                        title: 'UI Components',
+                        subtopics: [
+                            { id: 'cards', title: 'Cards' },
+                            { id: 'tables', title: 'Tables' },
+                            { id: 'alerts', title: 'Alerts' }
+                        ]
+                    },
+                    {
+                        id: 'gauge-ui',
+                        title: 'Gauge UI',
+                        subtopics: [
+                            { id: 'speedometer', title: 'Gauge UI (speedometer style)' }
+                        ]
+                    },
+                    {
+                        id: 'map-visualization',
+                        title: 'Map Visualization',
+                        subtopics: [
+                            { id: 'leafletjs', title: 'Leaflet.js' },
+                            { id: 'google-maps', title: 'Google Maps API' },
+                            { id: 'gps-plotting', title: 'GPS plotting' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'realtime-communication',
+                title: 'Real-Time Communication',
+                icon: 'fa-bolt',
+                color: 'from-yellow-500 to-orange-500',
+                topics: [
+                    {
+                        id: 'protocols',
+                        title: 'Protocols & Technologies',
+                        subtopics: [
+                            { id: 'http-vs-websocket', title: 'HTTP vs WebSocket' },
+                            { id: 'websocket-basics', title: 'WebSocket basics' },
+                            { id: 'socketio', title: 'Socket.io' },
+                            { id: 'mqtt-deep', title: 'MQTT protocol (deep)' },
+                            { id: 'mqtt-broker', title: 'MQTT Broker (Mosquitto)' },
+                            { id: 'pub-sub', title: 'Publish/Subscribe architecture' },
+                            { id: 'realtime-streaming', title: 'Real-time data streaming' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'backend-development',
+                title: 'Backend Development',
+                icon: 'fa-server',
+                color: 'from-green-500 to-emerald-500',
+                topics: [
+                    {
+                        id: 'backend-basics',
+                        title: 'Backend Basics',
+                        subtopics: [
+                            { id: 'nodejs-basics', title: 'Node.js basics' },
+                            { id: 'event-loop', title: 'Event loop concept' },
+                            { id: 'expressjs', title: 'Express.js' },
+                            { id: 'rest-api-creation', title: 'REST API creation' },
+                            { id: 'routing', title: 'Routing' },
+                            { id: 'middleware', title: 'Middleware' },
+                            { id: 'auth-basics', title: 'Authentication basics' }
+                        ]
+                    },
+                    {
+                        id: 'advanced-backend',
+                        title: 'Advanced Backend',
+                        subtopics: [
+                            { id: 'websocket-server', title: 'WebSocket server' },
+                            { id: 'rate-limiting', title: 'Rate limiting' },
+                            { id: 'logging', title: 'Logging (Morgan/Winston)' },
+                            { id: 'global-error-handling', title: 'Global error handling' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'database-engineering',
+                title: 'Database & Data Engineering',
+                icon: 'fa-database',
+                color: 'from-teal-500 to-cyan-500',
+                topics: [
+                    {
+                        id: 'database-fundamentals',
+                        title: 'Database Fundamentals',
+                        subtopics: [
+                            { id: 'mongodb-basics', title: 'MongoDB basics' },
+                            { id: 'firebase', title: 'Firebase (Realtime DB / Firestore)' },
+                            { id: 'data-modeling', title: 'Data modeling' },
+                            { id: 'timeseries', title: 'Time-series data handling' },
+                            { id: 'indexing', title: 'Indexing' },
+                            { id: 'data-retention', title: 'Data retention (auto delete old data)' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'esp32-iot',
+                title: 'ESP32 & IoT Integration',
+                icon: 'fa-microchip',
+                color: 'from-red-500 to-orange-500',
+                topics: [
+                    {
+                        id: 'esp32-basics',
+                        title: 'ESP32 Basics',
+                        subtopics: [
+                            { id: 'wifi-connection', title: 'WiFi connection' },
+                            { id: 'reconnection', title: 'Reconnection strategy' },
+                            { id: 'http-requests', title: 'HTTP GET/POST' },
+                            { id: 'json-formatting', title: 'JSON formatting' },
+                            { id: 'mqtt-client', title: 'MQTT client setup' },
+                            { id: 'sensor-reading', title: 'Sensor data reading' }
+                        ]
+                    },
+                    {
+                        id: 'advanced-iot',
+                        title: 'Advanced IoT',
+                        subtopics: [
+                            { id: 'noise-filtering', title: 'Sensor noise filtering' },
+                            { id: 'power-optimization', title: 'Power optimization basics' },
+                            { id: 'watchdog', title: 'Watchdog timer' },
+                            { id: 'ota-updates', title: 'OTA updates' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'realtime-dashboard',
+                title: 'Real-Time Dashboard System',
+                icon: 'fa-gauge-high',
+                color: 'from-violet-500 to-purple-500',
+                topics: [
+                    {
+                        id: 'dashboard-system',
+                        title: 'Dashboard Architecture',
+                        subtopics: [
+                            { id: 'live-streaming', title: 'Live data streaming' },
+                            { id: 'auto-refresh', title: 'Auto-refresh UI' },
+                            { id: 'event-driven', title: 'Event-driven updates' },
+                            { id: 'state-syncing', title: 'State syncing' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'location-tracking',
+                title: 'Location & Tracking System',
+                icon: 'fa-location-dot',
+                color: 'from-blue-500 to-indigo-500',
+                topics: [
+                    {
+                        id: 'gps-tracking',
+                        title: 'GPS & Tracking',
+                        subtopics: [
+                            { id: 'lat-long', title: 'Latitude/Longitude basics' },
+                            { id: 'realtime-location', title: 'Real-time location tracking' },
+                            { id: 'map-markers', title: 'Map markers update' },
+                            { id: 'path-history', title: 'Path history tracking' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'alert-automation',
+                title: 'Alert & Automation System',
+                icon: 'fa-bell',
+                color: 'from-amber-500 to-yellow-500',
+                topics: [
+                    {
+                        id: 'alerts',
+                        title: 'Alerts & Notifications',
+                        subtopics: [
+                            { id: 'threshold-alerts', title: 'Threshold-based alerts' },
+                            { id: 'notification-system', title: 'Notification system' },
+                            { id: 'email-notification', title: 'Email' },
+                            { id: 'telegram-notification', title: 'Telegram' },
+                            { id: 'event-triggers', title: 'Event triggers' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'system-design',
+                title: 'System Design (Critical)',
+                icon: 'fa-sitemap',
+                color: 'from-rose-500 to-pink-500',
+                topics: [
+                    {
+                        id: 'architecture',
+                        title: 'System Architecture',
+                        subtopics: [
+                            { id: 'e2e-flow', title: 'End-to-end data flow: ESP32 → Server → Database → Dashboard' },
+                            { id: 'event-architecture', title: 'Event-driven architecture' },
+                            { id: 'scalability', title: 'Scalability basics' },
+                            { id: 'load-handling', title: 'Load handling' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'security',
+                title: 'Security',
+                icon: 'fa-shield-halved',
+                color: 'from-emerald-500 to-green-500',
+                topics: [
+                    {
+                        id: 'security-fundamentals',
+                        title: 'Security Fundamentals',
+                        subtopics: [
+                            { id: 'jwt-auth', title: 'API authentication (JWT)' },
+                            { id: 'device-auth', title: 'Device authentication' },
+                            { id: 'https-security', title: 'HTTPS' },
+                            { id: 'encryption', title: 'Basic encryption concepts' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'debugging-testing',
+                title: 'Debugging & Testing',
+                icon: 'fa-bug',
+                color: 'from-orange-500 to-red-500',
+                topics: [
+                    {
+                        id: 'debugging',
+                        title: 'Debugging Techniques',
+                        subtopics: [
+                            { id: 'serial-debug', title: 'ESP32 serial debugging' },
+                            { id: 'postman', title: 'API testing (Postman)' },
+                            { id: 'devtools', title: 'Browser DevTools' },
+                            { id: 'network-debug', title: 'Network debugging' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'deployment',
+                title: 'Deployment',
+                icon: 'fa-rocket',
+                color: 'from-cyan-500 to-blue-500',
+                topics: [
+                    {
+                        id: 'deployment-basics',
+                        title: 'Deployment Strategies',
+                        subtopics: [
+                            { id: 'frontend-hosting', title: 'Frontend hosting (Vercel / Netlify)' },
+                            { id: 'backend-hosting', title: 'Backend hosting (Render / Railway)' },
+                            { id: 'mqtt-deployment', title: 'MQTT broker deployment' },
+                            { id: 'env-variables', title: 'Environment variables' }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // ============================================
+        // STATE MANAGEMENT
+        // ============================================
+        const STORAGE_KEY = 'iot_dashboard_learning_tracker_v2';
+        let progress = loadProgress();
+        let expandedCategories = new Set();
+        let expandedTopics = new Set();
+        let searchQuery = '';
+
+        // Load progress from localStorage
+        function loadProgress() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                return saved ? JSON.parse(saved) : {};
+            } catch (e) {
+                console.error('Error loading progress:', e);
+                return {};
+            }
+        }
+
+        // Save progress to localStorage
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+            } catch (e) {
+                console.error('Error saving progress:', e);
+            }
+        }
+
+        // ============================================
+        // PROGRESS CALCULATIONS
+        // ============================================
+        function getAllSubtopics() {
+            const subtopics = [];
+            roadmapData.forEach(category => {
+                category.topics.forEach(topic => {
+                    topic.subtopics.forEach(subtopic => {
+                        subtopics.push({
+                            categoryId: category.id,
+                            topicId: topic.id,
+                            subtopicId: subtopic.id,
+                            fullId: `${category.id}-${topic.id}-${subtopic.id}`
+                        });
+                    });
+                });
+            });
+            return subtopics;
+        }
+
+        function calculateProgress() {
+            const allSubtopics = getAllSubtopics();
+            const total = allSubtopics.length;
+            const completed = allSubtopics.filter(s => progress[s.fullId]).length;
+            const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+            
+            return { total, completed, remaining: total - completed, percentage };
+        }
+
+        function calculateCategoryProgress(categoryId) {
+            const category = roadmapData.find(c => c.id === categoryId);
+            if (!category) return { total: 0, completed: 0, percentage: 0 };
+
+            let total = 0;
+            let completed = 0;
+
+            category.topics.forEach(topic => {
+                topic.subtopics.forEach(subtopic => {
+                    total++;
+                    if (progress[`${categoryId}-${topic.id}-${subtopic.id}`]) {
+                        completed++;
+                    }
+                });
+            });
+
+            return {
+                total,
+                completed,
+                percentage: total > 0 ? Math.round((completed / total) * 100) : 0
+            };
+        }
+
+        function calculateTopicProgress(categoryId, topicId) {
+            const category = roadmapData.find(c => c.id === categoryId);
+            if (!category) return { total: 0, completed: 0, percentage: 0 };
+
+            const topic = category.topics.find(t => t.id === topicId);
+            if (!topic) return { total: 0, completed: 0, percentage: 0 };
+
+            const total = topic.subtopics.length;
+            const completed = topic.subtopics.filter(s => 
+                progress[`${categoryId}-${topicId}-${s.id}`]
+            ).length;
+
+            return {
+                total,
+                completed,
+                percentage: total > 0 ? Math.round((completed / total) * 100) : 0
+            };
+        }
+
+        // ============================================
+        // UI RENDERING
+        // ============================================
+        function renderSidebar() {
+            const sidebarNav = document.getElementById('sidebarNav');
+            const filteredData = filterData(roadmapData);
+
+            sidebarNav.innerHTML = filteredData.map(category => {
+                const prog = calculateCategoryProgress(category.id);
+                const isActive = expandedCategories.has(category.id);
+                
+                return `
+                    <a href="#category-${category.id}" 
+                       onclick="scrollToCategory('${category.id}')"
+                       class="sidebar-link ${isActive ? 'active' : ''} flex items-center gap-3 p-3 rounded-xl hover:bg-dark-800 transition-all cursor-pointer group">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br ${category.color} flex items-center justify-center flex-shrink-0">
+                            <i class="fas ${category.icon} text-white text-sm"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-medium truncate group-hover:text-white transition-colors">${category.title}</p>
+                            <div class="flex items-center gap-2 mt-1">
+                                <div class="flex-1 h-1.5 bg-dark-700 rounded-full overflow-hidden">
+                                    <div class="h-full bg-gradient-to-r ${category.color} rounded-full transition-all duration-300" 
+                                         style="width: ${prog.percentage}%"></div>
+                                </div>
+                                <span class="text-xs text-dark-400">${prog.percentage}%</span>
+                            </div>
+                        </div>
+                    </a>
+                `;
+            }).join('');
+        }
+
+        function renderContent() {
+            const contentArea = document.getElementById('contentArea');
+            const filteredData = filterData(roadmapData);
+
+            if (filteredData.length === 0) {
+                contentArea.innerHTML = `
+                    <div class="flex flex-col items-center justify-center py-20 text-center">
+                        <div class="w-20 h-20 rounded-full bg-dark-800 flex items-center justify-center mb-4">
+                            <i class="fas fa-search text-3xl text-dark-500"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-dark-300">No results found</h3>
+                        <p class="text-dark-500 mt-2">Try adjusting your search query</p>
+                    </div>
+                `;
+                return;
+            }
+
+            contentArea.innerHTML = filteredData.map(category => {
+                const categoryProg = calculateCategoryProgress(category.id);
+                const isExpanded = expandedCategories.has(category.id);
+
+                return `
+                    <div id="category-${category.id}" class="mb-6 animate-fade-in">
+                        <!-- Category Header -->
+                        <div class="bg-dark-900 rounded-2xl border border-dark-700 overflow-hidden card-hover">
+                            <div class="p-4 lg:p-6 cursor-pointer" onclick="toggleCategory('${category.id}')">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-4">
+                                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${category.color} flex items-center justify-center shadow-lg">
+                                            <i class="fas ${category.icon} text-white text-xl"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="text-lg lg:text-xl font-bold">${category.title}</h3>
+                                            <p class="text-dark-400 text-sm mt-1">${category.topics.length} topic${category.topics.length > 1 ? 's' : ''} • ${categoryProg.completed}/${categoryProg.total} completed</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-4">
+                                        <div class="hidden sm:flex items-center gap-3">
+                                            <div class="w-32 h-2 bg-dark-700 rounded-full overflow-hidden">
+                                                <div class="h-full bg-gradient-to-r ${category.color} rounded-full transition-all duration-500" 
+                                                     style="width: ${categoryProg.percentage}%"></div>
+                                            </div>
+                                            <span class="text-sm font-bold ${categoryProg.percentage === 100 ? 'text-accent-success' : 'text-dark-300'}">${categoryProg.percentage}%</span>
+                                        </div>
+                                        <div class="w-10 h-10 rounded-xl bg-dark-800 border border-dark-600 flex items-center justify-center transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}">
+                                            <i class="fas fa-chevron-down text-dark-400"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Topics Accordion -->
+                            <div class="accordion-content ${isExpanded ? 'open' : ''}" id="category-content-${category.id}">
+                                <div class="px-4 lg:px-6 pb-4 lg:pb-6 space-y-4">
+                                    ${category.topics.map(topic => renderTopic(category, topic)).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderTopic(category, topic) {
+            const topicProg = calculateTopicProgress(category.id, topic.id);
+            const topicKey = `${category.id}-${topic.id}`;
+            const isExpanded = expandedTopics.has(topicKey);
+
+            return `
+                <div class="bg-dark-800/50 rounded-xl border border-dark-700 overflow-hidden">
+                    <div class="p-4 cursor-pointer hover:bg-dark-800 transition-colors" onclick="toggleTopic('${category.id}', '${topic.id}')">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-dark-700 flex items-center justify-center">
+                                    <i class="fas fa-folder${isExpanded ? '-open' : ''} text-sm text-dark-400"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold">${topic.title}</h4>
+                                    <p class="text-xs text-dark-500">${topicProg.completed}/${topicProg.total} subtopics</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="hidden sm:block w-24 h-1.5 bg-dark-700 rounded-full overflow-hidden">
+                                    <div class="h-full bg-gradient-to-r from-accent-primary to-accent-secondary rounded-full transition-all duration-300" 
+                                         style="width: ${topicProg.percentage}%"></div>
+                                </div>
+                                <span class="text-xs font-bold ${topicProg.percentage === 100 ? 'text-accent-success' : 'text-dark-400'}">${topicProg.percentage}%</span>
+                                <i class="fas fa-chevron-right text-xs text-dark-500 transition-transform duration-300 ${isExpanded ? 'rotate-90' : ''}"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-content ${isExpanded ? 'open' : ''}" id="topic-content-${topicKey}">
+                        <div class="px-4 pb-4 space-y-2">
+                            ${topic.subtopics.map(subtopic => renderSubtopic(category.id, topic.id, subtopic)).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSubtopic(categoryId, topicId, subtopic) {
+            const fullId = `${categoryId}-${topicId}-${subtopic.id}`;
+            const isChecked = progress[fullId] || false;
+
+            return `
+                <label class="flex items-center gap-3 p-3 rounded-xl bg-dark-900 border border-dark-700 hover:border-dark-600 cursor-pointer transition-all group ${isChecked ? 'border-accent-success/30 bg-accent-success/5' : ''}">
+                    <input 
+                        type="checkbox" 
+                        class="custom-checkbox"
+                        ${isChecked ? 'checked' : ''}
+                        onchange="toggleSubtopic('${fullId}')"
+                    >
+                    <span class="flex-1 text-sm ${isChecked ? 'text-dark-400 line-through' : 'text-dark-200 group-hover:text-white'} transition-colors">
+                        ${subtopic.title}
+                    </span>
+                    ${isChecked ? '<i class="fas fa-check text-accent-success text-xs"></i>' : ''}
+                </label>
+            `;
+        }
+
+        function updateStats() {
+            const { total, completed, remaining, percentage } = calculateProgress();
+
+            // Global progress bar
+            document.getElementById('globalProgressBar').style.width = `${percentage}%`;
+            document.getElementById('globalProgressText').textContent = `${percentage}%`;
+            document.getElementById('progressDetails').textContent = `${completed} of ${total} completed`;
+
+            // Header stats
+            document.getElementById('totalItems').textContent = total;
+            document.getElementById('completedItems').textContent = completed;
+            document.getElementById('inProgressItems').textContent = remaining;
+            document.getElementById('progressPercent').textContent = `${percentage}%`;
+
+            // Category and topic counts
+            let topicCount = 0;
+            roadmapData.forEach(cat => topicCount += cat.topics.length);
+            document.getElementById('topicCount').textContent = topicCount;
+        }
+
+        // ============================================
+        // EVENT HANDLERS
+        // ============================================
+        function toggleCategory(categoryId) {
+            if (expandedCategories.has(categoryId)) {
+                expandedCategories.delete(categoryId);
+            } else {
+                expandedCategories.add(categoryId);
+            }
+            renderContent();
+            renderSidebar();
+        }
+
+        function toggleTopic(categoryId, topicId) {
+            const key = `${categoryId}-${topicId}`;
+            if (expandedTopics.has(key)) {
+                expandedTopics.delete(key);
+            } else {
+                expandedTopics.add(key);
+            }
+            renderContent();
+        }
+
+        function toggleSubtopic(fullId) {
+            progress[fullId] = !progress[fullId];
+            saveProgress();
+            updateStats();
+            renderSidebar();
+            
+            // Check if category just completed
+            checkCategoryCompletion();
+        }
+
+        function scrollToCategory(categoryId) {
+            const element = document.getElementById(`category-${categoryId}`);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                if (!expandedCategories.has(categoryId)) {
+                    toggleCategory(categoryId);
+                }
+            }
+            // Close mobile menu if open
+            if (window.innerWidth < 1024) {
+                toggleMobileMenu();
+            }
+        }
+
+        function handleSearch(query) {
+            searchQuery = query.toLowerCase().trim();
+            renderContent();
+            renderSidebar();
+        }
+
+        function filterData(data) {
+            if (!searchQuery) return data;
+
+            return data.map(category => {
+                const filteredTopics = category.topics.map(topic => {
+                    const filteredSubtopics = topic.subtopics.filter(subtopic =>
+                        subtopic.title.toLowerCase().includes(searchQuery)
+                    );
+                    
+                    if (filteredSubtopics.length > 0 || topic.title.toLowerCase().includes(searchQuery)) {
+                        return {
+                            ...topic,
+                            subtopics: filteredSubtopics.length > 0 ? filteredSubtopics : topic.subtopics
+                        };
+                    }
+                    return null;
+                }).filter(Boolean);
+
+                if (filteredTopics.length > 0 || category.title.toLowerCase().includes(searchQuery)) {
+                    return {
+                        ...category,
+                        topics: filteredTopics.length > 0 ? filteredTopics : category.topics
+                    };
+                }
+                return null;
+            }).filter(Boolean);
+        }
+
+        function markAllComplete() {
+            const allSubtopics = getAllSubtopics();
+            allSubtopics.forEach(s => {
+                progress[s.fullId] = true;
+            });
+            saveProgress();
+            updateStats();
+            renderContent();
+            renderSidebar();
+            showToast('All items marked as complete!', 'success');
+            celebrateCompletion();
+        }
+
+        function resetProgress() {
+            if (!confirm('Are you sure you want to reset all progress? This action cannot be undone.')) {
+                return;
+            }
+            progress = {};
+            saveProgress();
+            updateStats();
+            renderContent();
+            renderSidebar();
+            showToast('Progress has been reset', 'info');
+        }
+
+        function toggleMobileMenu() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobileOverlay');
+            
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('hidden');
+            document.body.classList.toggle('overflow-hidden');
+        }
+
+        // ============================================
+        // UTILITY FUNCTIONS
+        // ============================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-accent-success',
+                error: 'bg-accent-danger',
+                warning: 'bg-accent-warning',
+                info: 'bg-accent-info'
+            };
+
+            const icons = {
+                success: 'fa-check-circle',
+                error: 'fa-times-circle',
+                warning: 'fa-exclamation-circle',
+                info: 'fa-info-circle'
+            };
+
+            toast.className = `flex items-center gap-3 px-4 py-3 rounded-xl ${colors[type]} text-white shadow-lg animate-slide-up`;
+            toast.innerHTML = `
+                <i class="fas ${icons[type]}"></i>
+                <span class="text-sm font-medium">${message}</span>
+            `;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function checkCategoryCompletion() {
+            roadmapData.forEach(category => {
+                const prog = calculateCategoryProgress(category.id);
+                if (prog.percentage === 100 && prog.total > 0) {
+                    // Category just completed - could add celebration
+                }
+            });
+
+            const globalProg = calculateProgress();
+            if (globalProg.percentage === 100) {
+                celebrateCompletion();
+            }
+        }
+
+        function celebrateCompletion() {
+            // Create confetti effect
+            const colors = ['#6366f1', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444'];
+            const container = document.body;
+            
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti fixed w-3 h-3 rounded-full pointer-events-none';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = '100vh';
+                confetti.style.zIndex = '9999';
+                confetti.style.animationDelay = Math.random() * 2 + 's';
+                container.appendChild(confetti);
+                
+                setTimeout(() => confetti.remove(), 5000);
+            }
+        }
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        function init() {
+            // Expand first category by default
+            if (roadmapData.length > 0) {
+                expandedCategories.add(roadmapData[0].id);
+                if (roadmapData[0].topics.length > 0) {
+                    expandedTopics.add(`${roadmapData[0].id}-${roadmapData[0].topics[0].id}`);
+                }
+            }
+
+            renderSidebar();
+            renderContent();
+            updateStats();
+        }
+
+        // Start the application
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
 </html>
